@@ -121,11 +121,11 @@ class ProductsIntegrationTest extends BaseIntegrationTest {
             duplicate.setPrice(199.99);
 
             Exception thrown = org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () ->
-                mockMvc.perform(post("/products")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(duplicate)))
+                    mockMvc.perform(post("/products")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(duplicate)))
             );
-            
+
             assert thrown.getCause() instanceof com.example.products.exception.DuplicateProductException;
         }
 
@@ -220,11 +220,11 @@ class ProductsIntegrationTest extends BaseIntegrationTest {
             update.setPrice(99.99);
 
             Exception thrown = org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () ->
-                mockMvc.perform(put("/products/nonexistent-id")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(update)))
+                    mockMvc.perform(put("/products/nonexistent-id")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(update)))
             );
-            
+
             assert thrown.getCause() instanceof com.example.products.exception.ProductNotFoundException;
         }
     }

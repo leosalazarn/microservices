@@ -12,19 +12,19 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 public class InvoiceQueryController implements BillingQueryApi {
-    
+
     private final InvoiceQueryHandler queryHandler;
-    
+
     @Override
     public ResponseEntity<String> getServiceInfo() {
         return ResponseEntity.ok("Hello from Billing Service");
     }
-    
+
     @Override
     public ResponseEntity<String> getHealth() {
         return ResponseEntity.ok("OK");
     }
-    
+
     @Override
     public ResponseEntity<List<Invoice>> getAllInvoices() {
         return ResponseEntity.ok(queryHandler.getAllInvoices());

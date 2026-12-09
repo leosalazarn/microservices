@@ -46,7 +46,7 @@ class InvoiceTest {
     void equals_SameId_ShouldReturnTrue() {
         Invoice invoice1 = new Invoice();
         invoice1.setId(1L);
-        
+
         Invoice invoice2 = new Invoice();
         invoice2.setId(1L);
 
@@ -57,7 +57,7 @@ class InvoiceTest {
     void equals_DifferentId_ShouldReturnFalse() {
         Invoice invoice1 = new Invoice();
         invoice1.setId(1L);
-        
+
         Invoice invoice2 = new Invoice();
         invoice2.setId(2L);
 
@@ -68,7 +68,7 @@ class InvoiceTest {
     void hashCode_SameId_ShouldReturnSameHashCode() {
         Invoice invoice1 = new Invoice();
         invoice1.setId(1L);
-        
+
         Invoice invoice2 = new Invoice();
         invoice2.setId(1L);
 

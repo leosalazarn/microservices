@@ -16,10 +16,10 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ProductQueryHandler {
-    
+
     private final ProductRepository repository;
     private final ProductMapper mapper;
-    
+
     @Cacheable(value = "products", key = "'all'")
     public List<Product> getAllProducts() {
         log.debug("Fetching products from database (cache miss)");

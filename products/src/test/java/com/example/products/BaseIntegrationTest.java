@@ -28,17 +28,17 @@ public abstract class BaseIntegrationTest {
     static void configureProperties(DynamicPropertyRegistry registry) {
         // MongoDB
         registry.add("spring.data.mongodb.uri", mongodb::getReplicaSetUrl);
-        
+
         // Kafka
         registry.add("spring.kafka.bootstrap-servers", kafka::getBootstrapServers);
-        
+
         // Redis
         registry.add("spring.data.redis.host", redis::getHost);
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
-        
+
         // Disable Eureka for tests
         registry.add("eureka.client.enabled", () -> false);
-        
+
         // Disable Vault for tests
         registry.add("spring.cloud.vault.enabled", () -> false);
     }

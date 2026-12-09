@@ -13,7 +13,8 @@ Claude maintains a deep understanding of this project's specific tech stack and 
 - **Language**: Java 21 (LTS) with Virtual Threads (ADR-003)
 - **Framework**: Spring Boot 3.4.5 & Spring Cloud 2024.0.1 + Spring AI 1.0 (RAG, MCP, Agents)
 - **Patterns**: Event Sourcing, CQRS, SAGA, Command Bus, DDD, RAG, Model Context Protocol (MCP)
-- **Infrastructure**: MongoDB 8.0, Kafka 3.9.2, Redis 7 (Vector Store), HashiCorp Vault, Netflix Eureka, Ollama (llama3.2, nomic-embed-text)
+- **Infrastructure**: MongoDB 7.0, Kafka 3.9.2, Redis 7 (Vector Store), HashiCorp Vault, Netflix Eureka, Ollama (
+  llama3.2, nomic-embed-text)
 - **API Strategy**: Contract-first with OpenAPI 3.0 and Swagger UI
 
 ## 🧠 Architectural Awareness
@@ -44,7 +45,7 @@ Claude is configured to assist with the following core patterns implemented in t
 - Designing event-driven cache invalidation to maintain loose coupling.
 - Monitoring Redis performance via CLI commands.
 
-### 5. AI — RAG, MCP, Agents (Spring AI + Ollama)
+### 5. AI — RAG, MCP, Agents (Spring AI + Ollama) — *planned (Phase 8); only the `ai-service` scaffold exists today*
 
 - Building `ai-service` with `ChatClient`, `QuestionAnswerAdvisor`, `RedisVectorStore`, and MCP server/client.
 - Ingesting `product-events` (Kafka) → embeddings (`nomic-embed-text`) → vector store.
@@ -101,8 +102,16 @@ You can interact with Claude for:
   effect. Added `@JsonIgnore` to `CategoryStats.getAveragePrice()` to prevent Jackson serialization of computed
   property.
   SAGA and Streams end-to-end verified after fix.
-- **Roadmap reprioritized (AI-first, Aug 2026)**: New **Phase 8 AI (Spring AI + RAG + MCP + Agents, 7h)** promoted to top priority per 2026 recruiter trends (RAG+MCP+Agents as #1 portfolio signal). Roadmap now 15 phases: Phase 8 AI (pending) → Phase 9 Kafka Streams (8h, in-progress 8.1/8.2/8.6 done) → Phase 10 Kafka Connect (6h) → 11 Load Testing (2h) → 12 Monitoring (4h) → 13 Kafka Security (4h) → 14 CI/CD (2h) → 15 Operational Depth (5h). Total ~34-35h remaining.
+- **Roadmap reprioritized (AI-first, Aug 2026)**: New **Phase 8 AI (Spring AI + RAG + MCP + Agents, 7h)** promoted to
+  top priority per 2026 recruiter trends (RAG+MCP+Agents as #1 portfolio signal). Roadmap now 15 phases: Phase 8 AI (
+  pending) → Phase 9 Kafka Streams (8h, in-progress 8.1/8.2/8.6 done) → Phase 10 Kafka Connect (6h) → 11 Load Testing (
+  2h) → 12 Monitoring (4h) → 13 Kafka Security (4h) → 14 CI/CD (2h) → 15 Operational Depth (5h). Total ~34-35h
+  remaining.
 - **Roadmap renumbered**: Was 14 phases sequential; now 15 with AI inserted at top.
+- **Docs audit vs code (Dec 2026)**: Reconciled README/ARCHITECTURE/ADRs/ROADMAP with the actual code. Key corrections:
+  cache is Redis-backed (no Pub/Sub needed), the event store is an append-only log (aggregates are loaded from
+  `ProductEntity`, not replayed), SAGA is one forward step with no compensation, MongoDB is 7.0, `billing-events` does
+  not exist yet, and `ai-service` has no gateway route yet. Known gaps are listed in `docs/ARCHITECTURE.md`.
 
 ## 📖 How to Interact
 

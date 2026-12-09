@@ -1,6 +1,5 @@
 package com.example.billing.query;
 
-import com.example.billing.infrastructure.repository.InvoiceEntity;
 import com.example.billing.infrastructure.repository.InvoiceMapper;
 import com.example.billing.infrastructure.repository.InvoiceRepository;
 import com.example.billing.model.Invoice;
@@ -21,9 +20,9 @@ public class InvoiceQueryHandler {
     public List<Invoice> getAllInvoices() {
         log.debug("Fetching all invoices");
         List<Invoice> invoices = invoiceRepository.findAll()
-            .stream()
-            .map(invoiceMapper::toModel)
-            .toList();
+                .stream()
+                .map(invoiceMapper::toModel)
+                .toList();
         log.debug("Found {} invoices", invoices.size());
         return invoices;
     }

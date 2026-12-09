@@ -41,6 +41,16 @@ curl -X POST http://localhost:8080/products/products -H "Content-Type: applicati
 curl http://localhost:8080/billing/invoices
 ```
 
+## Optional: AI service (scaffold)
+
+The `ai-service` module only contains the Spring AI scaffold today (Phase 8 builds the features). Its config uses Docker
+hostnames (`kafka`, `redis`, `ollama`) and port 8080, so start it with Docker rather than `bootRun`:
+
+```bash
+docker-compose up -d --build ollama ai-service
+docker exec ollama-poc ollama pull llama3.2 && docker exec ollama-poc ollama pull nomic-embed-text
+```
+
 ## Key URLs
 
 | Service          | URL                                                  |

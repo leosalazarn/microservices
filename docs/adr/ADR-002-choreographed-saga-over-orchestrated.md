@@ -19,14 +19,14 @@ single database transaction can guarantee consistency. Options for distributed c
 Use **Choreographed SAGA** with **Kafka as the event backbone**:
 
 ```
-ProductCreated → Kafka [product-events] → BillingConsumer → creates Invoice
-        ↑                                              │
-        └──── InvoiceCreated → Kafka [billing-events] ─┘
+Current:  ProductCreated → Kafka [product-events] → BillingConsumer → creates Invoice
+Planned:  Invoice result → Kafka [billing-events] → Products reacts / compensates (not implemented yet)
 ```
 
 ### Key implementation choices
 
-- **Kafka topics** as the choreography channel — one topic per domain (`product-events`, `billing-events`)
+- **Kafka topics** as the choreography channel — `product-events` exists today; `billing-events` is planned (Billing
+  does not publish anything yet)
 - **Event-driven consumers** — `ProductCreatedEventHandler` in billing reacts to product events
 - **No dedicated orchestrator** — the event flow itself defines the SAGA
 
@@ -41,7 +41,8 @@ ProductCreated → Kafka [product-events] → BillingConsumer → creates Invoic
 ### Negative
 
 - Eventual consistency — billing may lag behind product creation (acceptable: < 1s window)
-- Harder to trace failures — compensation logic is distributed (mitigated by Kafka header tracing)
+- Harder to trace failures — compensation logic is distributed (mitigated by Zipkin tracing across HTTP → Kafka →
+  MongoDB, Phase 7)
 - No centralized rollback — each service must handle its own compensation
 
 ## Alternatives Considered
@@ -55,6 +56,14 @@ ProductCreated → Kafka [product-events] → BillingConsumer → creates Invoic
 
 - **Rejected**: Blocking protocol, not suitable for microservices
 - Would couple both services to a distributed transaction coordinator
+
+## Implementation Status (reviewed Dec 2026)
+
+Today this is a single forward step (product created → invoice created). There is no compensation path, no
+`billing-events` topic, and the Billing consumer is neither idempotent nor protected by a retry/dead-letter policy
+(`EventDispatcher` logs and swallows exceptions). The Kafka record key is a constant per event type rather than the
+product id, so ordering per product is not guaranteed. These are tracked in
+`docs/ARCHITECTURE.md#implementation-status--known-gaps`.
 
 ## Related ADRs
 

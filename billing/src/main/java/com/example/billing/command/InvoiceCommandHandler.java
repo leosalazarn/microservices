@@ -19,9 +19,9 @@ public class InvoiceCommandHandler {
     public Invoice createInvoice(Invoice invoice) {
         log.info("Creating invoice for customer: {}, amount: {}", invoice.getCustomerId(), invoice.getAmount());
         InvoiceEntity entity = InvoiceEntity.create(
-            invoice.getCustomerId(),
-            invoice.getAmount(),
-            invoice.getCustomerId() != null ? "Product-" + invoice.getCustomerId() : null
+                invoice.getCustomerId(),
+                invoice.getAmount(),
+                invoice.getCustomerId() != null ? "Product-" + invoice.getCustomerId() : null
         );
         if (invoice.getStatus() != null) {
             entity.setStatus(invoice.getStatus().getValue());

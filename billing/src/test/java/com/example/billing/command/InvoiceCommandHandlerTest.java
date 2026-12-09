@@ -11,9 +11,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class InvoiceCommandHandlerTest {
@@ -94,8 +94,8 @@ class InvoiceCommandHandlerTest {
         result2.setId("id-2");
 
         when(invoiceRepository.save(any(InvoiceEntity.class)))
-            .thenReturn(entity1)
-            .thenReturn(entity2);
+                .thenReturn(entity1)
+                .thenReturn(entity2);
         when(invoiceMapper.toModel(entity1)).thenReturn(result1);
         when(invoiceMapper.toModel(entity2)).thenReturn(result2);
 

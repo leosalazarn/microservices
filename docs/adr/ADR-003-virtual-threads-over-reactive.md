@@ -18,7 +18,8 @@ traditional Platform Threads per request consumes ~1MB stack per thread — limi
 Use **Java 21 Virtual Threads** with traditional **Spring Boot MVC + blocking JDBC/drivers**.
 
 ```java
-// Virtual Threads are the default in Spring Boot 3.4+
+// Opt-in (not the default) since Spring Boot 3.2. Enabled in products, billing and api-gateway application.yml
+// (ai-service and eureka-server do not enable it yet)
 spring.threads.virtual.enabled=true
 ```
 
@@ -27,7 +28,8 @@ spring.threads.virtual.enabled=true
 - **No WebFlux** — standard `@RestController` with blocking calls
 - **Tomcat** as the servlet container (configured to use virtual threads)
 - **MongoDB driver** — blocking driver, wrapped in virtual threads
-- **Kafka producer** — blocking `KafkaTemplate.send()`, runs on virtual threads
+- **Kafka producer** — `KafkaTemplate.send()` returns a future (completion is only logged); the blocking parts run on
+  virtual threads
 
 ## Consequences
 
@@ -42,7 +44,8 @@ spring.threads.virtual.enabled=true
 
 - Pinned threads — synchronized blocks or native calls can pin virtual threads to platform threads (mitigated by
   avoiding synchronized in hot paths)
-- Garbage collection — virtual threads don't reduce object allocation; ZGC still needed for low-pause GC
+- Garbage collection — virtual threads don't reduce object allocation; a low-pause collector (e.g. ZGC) may help but no
+  GC tuning is configured in this POC
 - Monitoring — older monitoring tools may not differentiate virtual from platform threads (mitigated by JDK 21+ tools
   support)
 

@@ -1,7 +1,6 @@
 package com.example.products.command;
 
 import com.example.products.domain.entity.ProductEntity;
-import com.example.products.domain.event.ProductCreatedEvent;
 import com.example.products.domain.repository.ProductLookupRepository;
 import com.example.products.domain.repository.ProductRepository;
 import com.example.products.infrastructure.eventstore.EventStore;
@@ -16,7 +15,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -52,11 +52,11 @@ class CreateProductCommandHandlerTest {
     @BeforeEach
     void setUp() {
         command = new CreateProductCommand("Test Product", 100.0, "Description", "Category");
-        
+
         savedEntity = new ProductEntity();
         savedEntity.setId("507f1f77bcf86cd799439011");
         savedEntity.setVersion(1L);
-        
+
         expectedProduct = new Product();
         expectedProduct.setId("507f1f77bcf86cd799439011");
         expectedProduct.setName("Test Product");

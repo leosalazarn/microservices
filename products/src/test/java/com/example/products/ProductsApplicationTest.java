@@ -7,8 +7,8 @@ import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest
 @TestPropertySource(properties = {
-    "eureka.client.enabled=false",
-    "spring.cloud.vault.enabled=false"
+        "eureka.client.enabled=false",
+        "spring.cloud.vault.enabled=false"
 })
 @Disabled("Use ProductsIntegrationTest with Testcontainers instead")
 class ProductsApplicationTest {

@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface EventStore {
     void save(DomainEvent event);
+
     void saveAll(List<DomainEvent> events);
+
     List<DomainEvent> getEvents(String aggregateId);
+
     List<DomainEvent> getAllEvents();
 }

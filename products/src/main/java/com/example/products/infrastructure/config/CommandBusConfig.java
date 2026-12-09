@@ -1,16 +1,9 @@
 package com.example.products.infrastructure.config;
 
-import com.example.products.command.CommandBus;
-import com.example.products.command.CreateProductCommand;
-import com.example.products.command.CreateProductCommandHandler;
-import com.example.products.command.DeleteProductCommand;
-import com.example.products.command.DeleteProductCommandHandler;
-import com.example.products.command.UpdateProductCommand;
-import com.example.products.command.UpdateProductCommandHandler;
+import com.example.products.command.*;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
-
-import jakarta.annotation.PostConstruct;
 
 @Configuration
 @RequiredArgsConstructor

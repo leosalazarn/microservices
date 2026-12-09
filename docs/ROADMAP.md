@@ -163,10 +163,10 @@ Kafka 3.7.x→3.9.2.
 
 ### 🟡 Phase 3 — Logging & Robustness
 
-| #   | Task                                                       | Files                  | Est. Effort |
-|-----|------------------------------------------------------------|------------------------|-------------|
-| 3.1 | Replace `System.err.println` with `log.error()`            | `EventPublisher.java`  | ✅           |
-| 3.2 | Fix Event deserialization (use FQCN instead of SimpleName) | `MongoEventStore.java` | ✅           |
+| #   | Task                                                                                                                               | Files                  | Est. Effort |
+|-----|------------------------------------------------------------------------------------------------------------------------------------|------------------------|-------------|
+| 3.1 | Replace `System.err.println` with `log.error()`                                                                                    | `EventPublisher.java`  | ✅           |
+| 3.2 | Fix Event deserialization (superseded by 6.1: `EventTypeRegistry` resolves SimpleName and FQCN; the stored type is the SimpleName) | `MongoEventStore.java` | ✅           |
 
 ---
 
@@ -185,10 +185,10 @@ Kafka 3.7.x→3.9.2.
 | 4.6 | Add manual cache eviction endpoint (contract-first via OpenAPI)  | `products-api.yaml`, `ProductCommandController` | —           | ✅      |
 
 > [!NOTE]
-> The cache invalidation uses `@EventListener` with `ApplicationEventPublisher` — an in-process event bus. This is
-> **correct for single-instance** POC usage. In **production with multiple instances**, only the instance handling the
-> write evicts its local cache. The other instances serve stale data until TTL expiry. Fix: evict via the same Kafka
-> event or Redis Pub/Sub so all instances react.
+> The cache invalidation uses `@EventListener` with `ApplicationEventPublisher` — an in-process event bus. Because the
+> cache is Redis-backed (`RedisCacheManager`), `cache.clear()` on one instance clears the shared entries for all
+> instances, so cross-instance Pub/Sub is **not** needed (earlier note corrected Dec 2026). Real gaps: delete emits no
+> event (stale cache until TTL) and the update handler evicts before saving (see item 15.6).
 
 ---
 
@@ -231,7 +231,7 @@ Distributed trace IDs visualized in Zipkin UI — concrete proof of SAGA flow in
 | #   | Task                                                                                                                                                                                                                                                   | Files                                                         | Effort  | ROI | Status |
 |-----|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|---------|-----|--------|
 | 7.1 | **Distributed Tracing** — `micrometer-tracing-bridge-brave` + `zipkin-reporter-brave` on products, billing, gateway. `management.tracing.sampling.probability=1.0`. Zipkin container in docker-compose. **Auto-instrumented — zero new Java classes.** | 3× `build.gradle`, 3× `application.yml`, `docker-compose.yml` | **1h**  | 🟢  | ✅      |
-| 7.2 | **Kafka Idempotent Producer** — `acks=all`, `enable.idempotence=true`, `retries=10`, `retry.backoff.ms=500`, `delivery.timeout.ms=30000`. `.addCallback()` on `send()` so broker rejections are logged (currently silently swallowed).                 | `KafkaConfig.java`, `EventPublisher.java`                     | **30m** | 🟢  | ✅      |
+| 7.2 | **Kafka Idempotent Producer** — `acks=all`, `enable.idempotence=true`, `retries=10`, `retry.backoff.ms=500`, `delivery.timeout.ms=30000`. `whenComplete()` callback on `send()` so broker rejections are logged (currently silently swallowed).        | `KafkaConfig.java`, `EventPublisher.java`                     | **30m** | 🟢  | ✅      |
 | 7.3 | **MongoDB Retry** — `spring-retry` dependency, `@EnableRetry`, `@Retryable(maxAttempts=3, backoff=@Backoff(delay=500, multiplier=2))` on `MongoEventStore.save()` and `saveAll()`.                                                                     | `products/build.gradle`, `MongoEventStore.java`               | **30m** | 🟢  | ✅      |
 | 7.4 | **Graceful Shutdown** — `server.shutdown=graceful`, `spring.lifecycle.timeout-per-shutdown-phase=30s` on all 3 services. In-flight SAGA events complete before pod dies.                                                                               | 3× `application.yml`                                          | **15m** | 🔵  | ✅      |
 | 7.5 | **Verification** — Start Docker stack, verify Zipkin trace trees: `HTTP POST /products` → `Kafka product-events` → `Kafka receive (billing)` → `MongoDB insert`.                                                                                       | Docker + Zipkin UI                                            | **30m** | 🟢  | ✅      |
@@ -251,20 +251,30 @@ Distributed trace IDs visualized in Zipkin UI — concrete proof of SAGA flow in
 
 ### 🔴 Phase 8 — AI — Spring AI + RAG + MCP + Agents — **⬜ PENDING** *(TOP PRIORITY — 2026 recruiter trends)*
 
-**Goal**: Add portfolio-differentiating AI layer with Spring AI 1.0, RAG, Model Context Protocol (MCP), and agentic tool calling. Local Ollama inference — zero API cost, fully reproducible via `docker-compose up`.
+**Goal**: Add portfolio-differentiating AI layer with Spring AI 1.0, RAG, Model Context Protocol (MCP), and agentic tool
+calling. Local Ollama inference — zero API cost, fully reproducible via `docker-compose up`.
 
-**Why — 2026 trends**: RAG dominates production hiring over fine-tuning (cost/control), MCP is the 2026 standard for tool/resource interop (Spring AI is official MCP Java SDK contributor), agentic workflows are the #1 GenAI portfolio signal. Per Spring I/O 2026, NovelVista 2026 hiring guide, and RAG+MCP enterprise guide. Shows: vector DB, embeddings, prompt engineering, evaluation, and production observability — beyond toy demos.
+**Why — 2026 trends**: RAG dominates production hiring over fine-tuning (cost/control), MCP is the 2026 standard for
+tool/resource interop (Spring AI is official MCP Java SDK contributor), agentic workflows are the #1 GenAI portfolio
+signal. Per Spring I/O 2026, NovelVista 2026 hiring guide, and RAG+MCP enterprise guide. Shows: vector DB, embeddings,
+prompt engineering, evaluation, and production observability — beyond toy demos.
 
-| #   | Task                                                                                                                                                           | Files                                                      | Effort | ROI | Status |
-|-----|----------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|--------|-----|--------|
-| 8.1 | **Ollama + Spring AI deps** — `ollama/ollama` container (llama3.2), `spring-ai-ollama-spring-boot-starter`, `spring-ai-starter-mcp-server-webmvc` in new `ai-service` | `docker-compose.yml`, `ai-service/build.gradle`            | **1h** | 🟢  | ⬜      |
-| 8.2 | **Vector Store (Redis)** — Reuse Redis 7 as `RedisVectorStore` via Spring AI (no new infra). Embeddings via Ollama `nomic-embed-text`. Fallback: `SimpleVectorStore`. | `ai-service/.../config/VectorStoreConfig.java`             | **1h** | 🟢  | ⬜      |
-| 8.3 | **Ingestion — Kafka → Embeddings** — Listen `product-events` (Kafka), embed `name+description+category` → upsert to vector store with metadata | `ai-service/.../ingest/ProductEmbeddingService.java`       | **1.5h** | 🟢 | ⬜      |
-| 8.4 | **RAG Chat API** — `POST /ai/chat` with `ChatClient` + `QuestionAnswerAdvisor` + citations, `GET /ai/search?q=` semantic search | `ai-service/.../chat/AiChatController.java`                | **1.5h** | 🟢 | ⬜      |
-| 8.5 | **Agentic Tool Calling + MCP** — `@Tool` functions (`getProductById`, `searchByCategory`, `getInvoiceStatus`) + MCP server exposing products/billing as MCP tools | `ai-service/.../tools/ProductTools.java`, MCP config       | **1h** | 🟢  | ⬜      |
-| 8.6 | **Streaming, Memory & Eval** — Streaming chat (`/ai/chat/stream`), `ChatMemory` advisors (in-memory/JDBC), evaluation harness (accuracy/latency) + Zipkin traces | `ai-service/.../chat/*`, `docs/AI_INTEGRATION.md`         | **1h** | 🟢  | ⬜      |
+| #   | Task                                                                                                                                                                  | Files                                                                                                | Effort   | ROI | Status |
+|-----|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|----------|-----|--------|
+| 8.1 | **Ollama + Spring AI deps** — `ollama/ollama` container (llama3.2), `spring-ai-starter-model-ollama`, `spring-ai-starter-mcp-server-webmvc` in new `ai-service`       | `docker-compose.yml`, `ai-service/build.gradle`                                                      | **1h**   | 🟢  | ✅      |
+| 8.2 | **Vector Store (Redis)** — Reuse Redis 7 as `RedisVectorStore` via Spring AI (no new infra). Embeddings via Ollama `nomic-embed-text`. Fallback: `SimpleVectorStore`. | `ai-service/.../config/VectorStoreConfig.java`                                                       | **1h**   | 🟢  | ⬜      |
+| 8.3 | **Ingestion — Kafka → Embeddings** — Listen `product-events` (Kafka), embed `name+description+category` → upsert to vector store with metadata                        | `ai-service/.../ingest/ProductEmbeddingService.java`                                                 | **1.5h** | 🟢  | ⬜      |
+| 8.4 | **RAG Chat API** — `POST /ai/chat` with `ChatClient` + `QuestionAnswerAdvisor` + citations, `GET /ai/search?q=` semantic search                                       | `ai-service/.../chat/AiChatController.java`, gateway route `/ai/**` in `api-gateway/application.yml` | **1.5h** | 🟢  | ⬜      |
+| 8.5 | **Agentic Tool Calling + MCP** — `@Tool` functions (`getProductById`, `searchByCategory`, `getInvoiceStatus`) + MCP server exposing products/billing as MCP tools     | `ai-service/.../tools/ProductTools.java`, MCP config                                                 | **1h**   | 🟢  | ⬜      |
+| 8.6 | **Streaming, Memory & Eval** — Streaming chat (`/ai/chat/stream`), `ChatMemory` advisors (in-memory/JDBC), evaluation harness (accuracy/latency) + Zipkin traces      | `ai-service/.../chat/*`, `docs/AI_INTEGRATION.md`                                                    | **1h**   | 🟢  | ⬜      |
 
-> **Demo**: `curl -X POST localhost:8080/ai/chat -H 'Content-Type: application/json' -d '{"message":"Find cheap electronics under $50"}'` → RAG answer with sources.
+> **Status (Dec 2026)**: 8.1 is done (dependencies, `ai-service` module, Dockerfile, Ollama in compose). The gateway has
+> no `/ai/**` route yet (only the generic Eureka discovery locator, which would expose `/ai-service/...`), so add a route
+> such as `Path=/ai/**` → `lb://ai-service` in 8.4 before the demo below works.
+
+> **Demo**:
+`curl -X POST localhost:8080/ai/chat -H 'Content-Type: application/json' -d '{"message":"Find cheap electronics under $50"}'` →
+> RAG answer with sources.
 > See `docs/ARCHITECTURE.md` AI section and `docs/AI_INTEGRATION.md` for E2E flow.
 
 ---
@@ -377,16 +387,16 @@ pattern. Extends GitHub Actions foundation.
 ### 🔵 Phase 15 — Operational Depth — **⬜ PENDING**
 
 **Goal**: Production-grade operational polish — custom health checks, structured logging, API versioning, container
-health checks, CI automation, and cross-instance cache consistency.
+health checks, CI automation, and cache-consistency fixes.
 
-| #    | Task                                                                        | Why                                                                                                                                                                                                                    | Effort |
-|------|-----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|
-| 14.1 | Custom health indicators for Kafka, MongoDB, Redis connectivity with detail | Shows operational maturity beyond default health endpoints                                                                                                                                                             | 1h     |
-| 14.2 | Structured JSON logging with `traceId`/`spanId` baked in                    | Correlatable logs across services, pairs with Zipkin tracing                                                                                                                                                           | 30m    |
-| 14.3 | API versioning strategy (`Accept-Version` header or URL prefix via gateway) | Breaking-change awareness, REST API maturity                                                                                                                                                                           | 1h     |
-| 14.4 | Docker Compose `healthcheck` blocks for all services                        | Container orchestration awareness, production-grade compose files                                                                                                                                                      | 30m    |
-| 14.5 | GitHub Actions CI — build + test + lint on every PR                         | CI/CD maturity                                                                                                                                                                                                         | 1h     |
-| 14.6 | Redis Pub/Sub cross-instance cache invalidation                             | `@EventListener` only evicts the writing instance. Other instances serve stale data for up to TTL. Use Redis Pub/Sub channel to broadcast eviction to all instances. Redis already in docker-compose — zero new infra. | 1h     |
+| #    | Task                                                                                                                                                   | Why                                                                                                                                             | Effort |
+|------|--------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|--------|
+| 15.1 | Custom health indicators for Kafka, MongoDB, Redis connectivity with detail                                                                            | Shows operational maturity beyond default health endpoints                                                                                      | 1h     |
+| 15.2 | Structured JSON logging with `traceId`/`spanId` baked in                                                                                               | Correlatable logs across services, pairs with Zipkin tracing                                                                                    | 30m    |
+| 15.3 | API versioning strategy (`Accept-Version` header or URL prefix via gateway)                                                                            | Breaking-change awareness, REST API maturity                                                                                                    | 1h     |
+| 15.4 | Docker Compose `healthcheck` blocks for all services                                                                                                   | Container orchestration awareness, production-grade compose files                                                                               | 30m    |
+| 15.5 | GitHub Actions CI — build + test + lint on every PR (build + test + report upload already exist in `.github/workflows/ci.yml`; lint is not configured) | CI/CD maturity                                                                                                                                  | 1h     |
+| 15.6 | Cache consistency fixes (replaces "Redis Pub/Sub", which is unnecessary with a Redis-backed cache)                                                     | Emit `ProductDeletedEvent` so delete evicts the cache; in `UpdateProductCommandHandler` evict only after `repository.save()` (or after commit). | 1h     |
 
 ## 🚦 Risk Triage — Release Labels
 
@@ -396,7 +406,7 @@ health checks, CI automation, and cross-instance cache consistency.
 | 🟡 **P1 — Before GA** | Realistic threat under certain conditions (specific configs, feature usage, runtime paths). | Fix before general availability / v1.0 release.               |
 | 🔵 **P2 — Accept**    | Test-scope dep, theoretical, or requires non-default config unlikely in this app's runtime. | Monitor Dependabot; fix opportunistically during maintenance. |
 
-### 🔴 P0 — Blocking (15 items — ✅ ALL FIXED via Boot 3.4.5, Cloud 2024.0.1, Netty 4.1.121.Final)
+### 🔴 P0 — Blocking (15 items — ✅ ALL FIXED via Boot 3.4.5, Cloud 2024.0.1, Netty 4.2.13.Final)
 
 | #    | Item                                                 | Fix                                        | Status |
 |------|------------------------------------------------------|--------------------------------------------|--------|
@@ -405,14 +415,14 @@ health checks, CI automation, and cross-instance cache consistency.
 | 1.3  | Actuator CloudFoundry auth bypass (#65)              | `spring-boot-starter-actuator` 3.4.0→3.4.5 | ✅      |
 | 1.4  | Actuator Health groups auth bypass (#62)             | `spring-boot-starter-actuator` 3.4.0→3.4.5 | ✅      |
 | 1.5  | Spring annotation detection auth bypass (#36)        | `spring-core` 6.2.0→6.2.6                  | ✅      |
-| 1.6  | netty-codec-http2 CONTINUATION flood DoS (#67)       | `netty-codec-http2` 4.1.114→4.1.121.Final  | ✅      |
-| 1.7  | netty-codec-http2 MadeYouReset DDoS (#31)            | `netty-codec-http2` 4.1.114→4.1.121.Final  | ✅      |
-| 1.8  | netty-codec-http smuggling — Chunked Ext (#66)       | `netty-codec-http` 4.1.114→4.1.121.Final   | ✅      |
-| 1.9  | netty-codec-http smuggling — TE+CL (#89)             | `netty-codec-http` 4.1.114→4.1.121.Final   | ✅      |
-| 1.10 | netty-codec-http smuggling — Start-Line (#78)        | `netty-codec-http` 4.1.114→4.1.121.Final   | ✅      |
-| 1.11 | netty-codec-http smuggling — Transfer-Encoding (#92) | `netty-codec-http` 4.1.114→4.1.121.Final   | ✅      |
-| 1.12 | netty-codec-http smuggling — chunk size (#88)        | `netty-codec-http` 4.1.114→4.1.121.Final   | ✅      |
-| 1.13 | CRLF Injection in HttpRequestEncoder (#47)           | `netty-codec-http` 4.1.114→4.1.121.Final   | ✅      |
+| 1.6  | netty-codec-http2 CONTINUATION flood DoS (#67)       | `netty-codec-http2` 4.1.114→4.2.13.Final   | ✅      |
+| 1.7  | netty-codec-http2 MadeYouReset DDoS (#31)            | `netty-codec-http2` 4.1.114→4.2.13.Final   | ✅      |
+| 1.8  | netty-codec-http smuggling — Chunked Ext (#66)       | `netty-codec-http` 4.1.114→4.2.13.Final    | ✅      |
+| 1.9  | netty-codec-http smuggling — TE+CL (#89)             | `netty-codec-http` 4.1.114→4.2.13.Final    | ✅      |
+| 1.10 | netty-codec-http smuggling — Start-Line (#78)        | `netty-codec-http` 4.1.114→4.2.13.Final    | ✅      |
+| 1.11 | netty-codec-http smuggling — Transfer-Encoding (#92) | `netty-codec-http` 4.1.114→4.2.13.Final    | ✅      |
+| 1.12 | netty-codec-http smuggling — chunk size (#88)        | `netty-codec-http` 4.1.114→4.2.13.Final    | ✅      |
+| 1.13 | CRLF Injection in HttpRequestEncoder (#47)           | `netty-codec-http` 4.1.114→4.2.13.Final    | ✅      |
 | 1.14 | kafka-clients buffer pool race (#74)                 | `kafka-clients` 3.7.x→3.8.1                | ✅      |
 | 1.15 | Tomcat sensitive info in log file (#70)              | `tomcat-embed-core` 10.1.33→10.1.53        | ✅      |
 
@@ -568,7 +578,8 @@ cluster:
 └─────────────────────────────┘                        └─────────────────────────────┘
 ```
 
-**Key design decision**: This repo's Kafka topics (`product-events`, `billing-events`) are the **integration contract**.
+**Key design decision**: This repo's Kafka topics (`product-events` today; `billing-events` is planned and not published
+yet) are the **integration contract**.
 When Phase 4 is complete, every product mutation (create, update) publishes an event. A future Python project can
 consume these topics independently — no need to mix stacks or create a monorepo.
 

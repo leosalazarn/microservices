@@ -7,13 +7,13 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ProductAggregateMapper {
-    
+
     public ProductEntity toEntity(ProductAggregate aggregate) {
         ProductEntity entity = new ProductEntity();
         BeanUtils.copyProperties(aggregate, entity);
         return entity;
     }
-    
+
     public ProductAggregate toAggregate(ProductEntity entity) {
         ProductAggregate aggregate = new ProductAggregate();
         BeanUtils.copyProperties(entity, aggregate);

@@ -59,10 +59,10 @@ class CreateProductCommandTest {
     @Test
     void validation_ValidCommand_ShouldPassValidation() {
         CreateProductCommand command = new CreateProductCommand(
-            "Valid Product Name",
-            99.99,
-            "Valid description",
-            "Electronics"
+                "Valid Product Name",
+                99.99,
+                "Valid description",
+                "Electronics"
         );
 
         Set<ConstraintViolation<CreateProductCommand>> violations = validator.validate(command);
@@ -73,10 +73,10 @@ class CreateProductCommandTest {
     @Test
     void validation_NullName_ShouldFailValidation() {
         CreateProductCommand command = new CreateProductCommand(
-            null,
-            99.99,
-            "Valid description",
-            "Electronics"
+                null,
+                99.99,
+                "Valid description",
+                "Electronics"
         );
 
         Set<ConstraintViolation<CreateProductCommand>> violations = validator.validate(command);
@@ -88,10 +88,10 @@ class CreateProductCommandTest {
     @Test
     void validation_EmptyName_ShouldFailValidation() {
         CreateProductCommand command = new CreateProductCommand(
-            "",
-            99.99,
-            "Valid description",
-            "Electronics"
+                "",
+                99.99,
+                "Valid description",
+                "Electronics"
         );
 
         Set<ConstraintViolation<CreateProductCommand>> violations = validator.validate(command);
@@ -104,10 +104,10 @@ class CreateProductCommandTest {
     void validation_TooLongName_ShouldFailValidation() {
         String longName = "A".repeat(101);
         CreateProductCommand command = new CreateProductCommand(
-            longName,
-            99.99,
-            "Valid description",
-            "Electronics"
+                longName,
+                99.99,
+                "Valid description",
+                "Electronics"
         );
 
         Set<ConstraintViolation<CreateProductCommand>> violations = validator.validate(command);
@@ -119,10 +119,10 @@ class CreateProductCommandTest {
     @Test
     void validation_NullPrice_ShouldFailValidation() {
         CreateProductCommand command = new CreateProductCommand(
-            "Valid Product Name",
-            null,
-            "Valid description",
-            "Electronics"
+                "Valid Product Name",
+                null,
+                "Valid description",
+                "Electronics"
         );
 
         Set<ConstraintViolation<CreateProductCommand>> violations = validator.validate(command);
@@ -134,10 +134,10 @@ class CreateProductCommandTest {
     @Test
     void validation_TooLowPrice_ShouldFailValidation() {
         CreateProductCommand command = new CreateProductCommand(
-            "Valid Product Name",
-            0.0,
-            "Valid description",
-            "Electronics"
+                "Valid Product Name",
+                0.0,
+                "Valid description",
+                "Electronics"
         );
 
         Set<ConstraintViolation<CreateProductCommand>> violations = validator.validate(command);
@@ -150,10 +150,10 @@ class CreateProductCommandTest {
     void validation_TooLongDescription_ShouldFailValidation() {
         String longDescription = "A".repeat(501);
         CreateProductCommand command = new CreateProductCommand(
-            "Valid Product Name",
-            99.99,
-            longDescription,
-            "Electronics"
+                "Valid Product Name",
+                99.99,
+                longDescription,
+                "Electronics"
         );
 
         Set<ConstraintViolation<CreateProductCommand>> violations = validator.validate(command);
@@ -166,10 +166,10 @@ class CreateProductCommandTest {
     void validation_TooLongCategory_ShouldFailValidation() {
         String longCategory = "A".repeat(51);
         CreateProductCommand command = new CreateProductCommand(
-            "Valid Product Name",
-            99.99,
-            "Valid description",
-            longCategory
+                "Valid Product Name",
+                99.99,
+                "Valid description",
+                longCategory
         );
 
         Set<ConstraintViolation<CreateProductCommand>> violations = validator.validate(command);

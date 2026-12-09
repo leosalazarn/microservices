@@ -10,9 +10,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Slf4j
 public class ProductEventConsumer {
-    
+
     private final EventDispatcher eventDispatcher;
-    
+
     @KafkaListener(topics = "product-events", groupId = "billing-service")
     public void handleEvent(@Header("eventType") String eventType, String payload) {
         log.debug("Received event: {}", eventType);

@@ -20,37 +20,37 @@ import java.util.Objects;
 @RestController
 @RequiredArgsConstructor
 public class ProductCommandController implements ProductsCommandApi {
-    
+
     private final CommandBus commandBus;
     private final CacheManager cacheManager;
-    
+
     @Override
     public ResponseEntity<Product> createProduct(Product product) {
         CreateProductCommand command = new CreateProductCommand(
-            product.getName(),
-            product.getPrice(),
-            product.getDescription(),
-            product.getCategory()
+                product.getName(),
+                product.getPrice(),
+                product.getDescription(),
+                product.getCategory()
         );
-        
+
         Product createdProduct = commandBus.dispatch(command);
         return ResponseEntity.status(201).body(createdProduct);
     }
-    
+
     @Override
     public ResponseEntity<Product> updateProduct(String id, ProductUpdate productUpdate) {
         UpdateProductCommand command = new UpdateProductCommand(
-            id,
-            productUpdate.getName(),
-            productUpdate.getPrice(),
-            productUpdate.getDescription(),
-            productUpdate.getCategory()
+                id,
+                productUpdate.getName(),
+                productUpdate.getPrice(),
+                productUpdate.getDescription(),
+                productUpdate.getCategory()
         );
-        
+
         Product updatedProduct = commandBus.dispatch(command);
         return ResponseEntity.ok(updatedProduct);
     }
-    
+
     @Override
     public ResponseEntity<String> evictCaches() {
         cacheManager.getCacheNames().stream()

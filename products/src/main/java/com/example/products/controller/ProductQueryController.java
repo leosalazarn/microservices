@@ -12,19 +12,19 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 public class ProductQueryController implements ProductsQueryApi {
-    
+
     private final ProductQueryHandler queryHandler;
-    
+
     @Override
     public ResponseEntity<String> getServiceInfo() {
         return ResponseEntity.ok("Hello from Products Service");
     }
-    
+
     @Override
     public ResponseEntity<String> getHealth() {
         return ResponseEntity.ok("OK");
     }
-    
+
     @Override
     public ResponseEntity<List<Product>> getAllProducts() {
         List<Product> products = queryHandler.getAllProducts();

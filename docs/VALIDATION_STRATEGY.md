@@ -5,7 +5,7 @@
 ✅ **Validate**: API DTOs, Commands, Aggregates (business rules)  
 ❌ **Don't Validate**: MongoDB Entities (read models)
 
-## 3-Layer Validation Architecture
+## Layered Validation Architecture (3 enforcement layers + unvalidated entities)
 
 ### Layer 1: API DTOs (Input Validation)
 
@@ -27,13 +27,14 @@
 
 ### Layer 4: Entities (NO Validation)
 
-**Purpose**: Store data (read models, projections from events)  
+**Purpose**: Store current state (read model written by the command handler)  
 **What**: Nothing — entities are persisted event projections, not validated
 
 ## Why NOT Entities
 
 - **CQRS**: Entities are read models, validation belongs on the write side (commands/aggregates)
-- **Event Sourcing**: Events are immutable facts; entities are projections rebuilt from them
+- **Event log**: Events are immutable facts appended to `event_store`; entities hold the current state written by the
+  command handler (they are not rebuilt from events today)
 - **MongoDB**: NoSQL is schema-less — enforce schema at application boundaries, not in storage
 
 ## Flow

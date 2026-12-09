@@ -10,8 +10,8 @@ public class LoggingMessageDispatcherInterceptor implements MessageDispatcherInt
 
     @Override
     public void preDispatch(DomainEvent event) {
-        log.info("Dispatching event: {} for aggregate: {}", 
-            event.getClass().getSimpleName(), event.getAggregateId());
+        log.info("Dispatching event: {} for aggregate: {}",
+                event.getClass().getSimpleName(), event.getAggregateId());
     }
 
     @Override

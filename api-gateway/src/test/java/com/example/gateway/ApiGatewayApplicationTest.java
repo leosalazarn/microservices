@@ -6,9 +6,9 @@ import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest
 @TestPropertySource(properties = {
-    "eureka.client.register-with-eureka=false",
-    "eureka.client.fetch-registry=false",
-    "server.port=0"
+        "eureka.client.register-with-eureka=false",
+        "eureka.client.fetch-registry=false",
+        "server.port=0"
 })
 class ApiGatewayApplicationTest {
 

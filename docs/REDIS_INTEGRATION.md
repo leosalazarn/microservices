@@ -1,26 +1,33 @@
 # Redis Integration
 
-Redis is used as a distributed cache layer in the CQRS pattern:
+Redis is used as a **shared, distributed cache** on the query side of the CQRS design (cache-aside / lazy loading).
 
-- **Query Side**: Results cached via `@Cacheable` with TTL
-- **Command Side**: Cache invalidated on change via `@CacheEvict`
-- **Pattern**: Cache-Aside (Lazy Loading)
+- **Cache manager**: `RedisCacheManager` (`RedisConfig`), JSON values, 10-minute TTL, null values not cached.
+- **Query side**: `ProductQueryHandler` uses `@Cacheable` on `products` with keys `all` and `<id>` (Redis keys
+  `products::all`, `products::<id>`).
+- **Command side**: no `@CacheEvict`. Invalidation is event-driven (below).
 
 ## Cache Flow
 
 1. First GET request → cache miss → query MongoDB → store in Redis
 2. Subsequent GET requests → cache hit → serve from Redis (no DB query)
-3. POST/PUT (write) → `@CacheEvict` clears cache → next GET rebuilds from DB
+3. POST/PUT (write) → domain event → `CacheInvalidationEventHandler` clears the `products` cache → next GET rebuilds
+   from DB
 
 ## Cache Invalidation
 
-Invalidation is event-driven via `@EventListener`:
+Invalidation is event-driven via `@EventListener` + `CacheManager.getCache("products").clear()`:
 
-- `ProductCreatedEvent` → evicts `products::all` cache
-- `ProductUpdatedEvent` → evicts `products::all` cache
-- `POST /products/cache/evict` → manual eviction of all caches
+- `ProductCreatedEvent` → clears the whole `products` cache (all keys)
+- `ProductUpdatedEvent` → clears the whole `products` cache
+- `POST /products/cache/evict` (via the gateway) → manual eviction of all caches
+- Delete: **no event is emitted, so nothing is evicted**; deleted products can still be served from cache until the TTL
+  expires
 
-> **Note for production (multi-instance):** `@EventListener` is in-process
-> (`ApplicationEventPublisher`), so only the instance handling the write evicts its
-> local cache. For multi-instance deployments, evict via the same Kafka event or
-> Redis Pub/Sub instead.
+> **Multi-instance**: the `@EventListener` runs in-process, but the cache lives in Redis, so clearing it on one instance
+> clears the shared entries for every instance. Redis Pub/Sub is only needed if you add a local (in-memory) cache layer.
+>
+> **Known gaps**: `UpdateProductCommandHandler` publishes events (and evicts) before it saves the entity, so a
+> concurrent
+> GET can re-cache the old value; and eviction is not tied to transaction commit. See
+> `docs/ARCHITECTURE.md#implementation-status--known-gaps`.

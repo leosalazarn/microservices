@@ -62,7 +62,7 @@ class ProductEntityTest {
     void equals_SameId_ShouldReturnTrue() {
         ProductEntity entity1 = new ProductEntity();
         entity1.setId("same-id");
-        
+
         ProductEntity entity2 = new ProductEntity();
         entity2.setId("same-id");
 
@@ -73,7 +73,7 @@ class ProductEntityTest {
     void equals_DifferentId_ShouldReturnFalse() {
         ProductEntity entity1 = new ProductEntity();
         entity1.setId("id-1");
-        
+
         ProductEntity entity2 = new ProductEntity();
         entity2.setId("id-2");
 
@@ -84,7 +84,7 @@ class ProductEntityTest {
     void hashCode_SameId_ShouldReturnSameHashCode() {
         ProductEntity entity1 = new ProductEntity();
         entity1.setId("same-id");
-        
+
         ProductEntity entity2 = new ProductEntity();
         entity2.setId("same-id");
 

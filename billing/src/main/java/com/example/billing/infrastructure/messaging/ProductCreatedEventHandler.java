@@ -19,9 +19,9 @@ public class ProductCreatedEventHandler implements EventHandler<ProductEvent> {
         log.info("SAGA: Processing product created event for '{}' with price: {}", event.getName(), event.getPrice());
 
         InvoiceEntity invoice = InvoiceEntity.create(
-            0L,
-            event.getPrice(),
-            event.getName()
+                0L,
+                event.getPrice(),
+                event.getName()
         );
 
         invoiceRepository.save(invoice);

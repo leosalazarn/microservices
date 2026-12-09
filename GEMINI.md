@@ -10,10 +10,10 @@ architectural review, documentation maintenance, and infrastructure troubleshoot
 
 Gemini maintains a deep understanding of this project's specific tech stack and architectural choices:
 
-- **Language**: Java 21 (LTS)
+- **Language**: Java 21 (LTS) with Virtual Threads (ADR-003)
 - **Framework**: Spring Boot 3.4.5 & Spring Cloud 2024.0.1
 - **Patterns**: Event Sourcing, CQRS, SAGA, Command Bus, and DDD
-- **Infrastructure**: MongoDB 8.0, Kafka 3.9.2, Redis 7, HashiCorp Vault, and Netflix Eureka
+- **Infrastructure**: MongoDB 7.0, Kafka 3.9.2, Redis 7, HashiCorp Vault, Netflix Eureka, and Zipkin
 - **API Strategy**: Contract-first with OpenAPI 3.0 and Swagger UI
 
 ## 🧠 Architectural Awareness
@@ -58,7 +58,8 @@ You can interact with Gemini for:
 
 - **Documentation Review**: Comprehensive analysis and indexing of all project documentation.
 - **Kafka Optimization**: Provided configuration insights for `AUTO_OFFSET_RESET_CONFIG`.
-- **Architectural Guidance**: Validating the 3-layer validation strategy (API -> Command -> Aggregate).
+- **Architectural Guidance**: Validating the layered validation strategy (API -> Command -> Aggregate; entities are not
+  validated).
 - **Project Structure**: Assisting in the organization of the `docs/` folder and navigation index.
 - **Documentation Overhaul (Phase 5.4)**: README trimmed to landing page, ARCHITECTURE.md with 4 Mermaid diagrams.
 - **Logging Polish (Phase 5.5)**: `@Slf4j` added across handlers and infrastructure, `info`→`debug` downgrades, zero
@@ -72,8 +73,8 @@ You can interact with Gemini for:
 - **Bug fixes (June 2026)**: Cache invalidation no-op (`@CacheEvict` + `@EventListener`) fixed via `CacheManager`.
   Missing `DeleteProductCommandHandler` registered in `CommandBusConfig`.
 - **Snappy→gzip compression fix**: Alpine Docker images lack glibc for snappy native lib. Changed to `gzip` (pure Java).
-- **Roadmap reprioritized**: Phases reordered by ROI: load testing → monitoring → Kafka Streams → Kafka Connect →
-  security → CI/CD → operational depth.
+- **Roadmap reprioritized (current order)**: AI (Phase 8) → Kafka Streams → Kafka Connect → load testing → monitoring →
+  Kafka security → CI/CD → operational depth. See `docs/ROADMAP.md` (the source of truth) and `CLAUDE.md`.
 
 ## 📖 How to Interact
 

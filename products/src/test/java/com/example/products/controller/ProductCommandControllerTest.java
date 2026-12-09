@@ -14,7 +14,8 @@ import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ProductCommandControllerTest {
@@ -72,7 +73,7 @@ class ProductCommandControllerTest {
     @Test
     void createProduct_NullProduct_ShouldHandleGracefully() {
         Product nullProduct = new Product();
-        
+
         when(commandBus.dispatch(any(CreateProductCommand.class))).thenReturn(createdProduct);
 
         ResponseEntity<Product> response = controller.createProduct(nullProduct);
